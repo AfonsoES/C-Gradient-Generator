@@ -16,25 +16,32 @@
 /////////////////////// SETTINGS ///////////////////////
 
 // Use an odd number up to 1001 for the smoothest gradients.
-#define MAP_SIZE 1001
-
+// Use an odd number up to 1001 for the smoothest gradients.
+#define BASE_MAP_SIZE 1001
+ 
 // If true (1), generates a gradient from a random color to black.
 // If false (0), generates a gradient between four random corner colors.
-#define COLOR_TO_BLACK_GR 1
-
+#define COLOR_TO_BLACK_GR 0
+ 
+#if COLOR_TO_BLACK_GR
+    // In "color to black" mode, MAP_SIZE must be BASE_MAP_SIZE - 1.
+    //
+    // Without this -1, CELL_SIZE below would be computed as
+    // 1000 / BASE_MAP_SIZE = 1000 / 1001, which with integer division
+    // rounds down to 0. Every rectangle would then be drawn at size 0,
+    // and the whole map would just be a blank black screen.
+    // Subtracting 1 here (1000 / 1000 = 1) is what makes it work.
+    #define MAP_SIZE (BASE_MAP_SIZE - 1)
+#else
+    #define MAP_SIZE BASE_MAP_SIZE
+#endif
+ 
 // Automatically adjust the cell size depending on the gradient mode.
 const int CELL_SIZE = COLOR_TO_BLACK_GR ? (1000 / MAP_SIZE) : (1000 / (MAP_SIZE - 1));
-
+ 
 // Distance between the randomly generated control points.
-//
-// This is always (MAP_SIZE - 1), never the raw MAP_SIZE.
-// RANDOM_DISTANCE is used as the denominator for tx/ty (the interpolation
-// weight) below. If COLOR_TO_BLACK_GR is enabled and this were left as the
-// raw MAP_SIZE (no -1), tx/ty would never reach exactly 1.0 at the last
-// row/column of the map. That means the outer edge would end up as a color
-// very close to black, but never pure black. Subtracting 1 makes the last
-// pixel land exactly on t = 1.0, so the edge reaches true black as intended.
-const int RANDOM_DISTANCE = MAP_SIZE - 1;
+// This is automatically adjusted for the selected gradient mode.
+const int RANDOM_DISTANCE = COLOR_TO_BLACK_GR ? MAP_SIZE : (MAP_SIZE - 1);
 
 int map_r[MAP_SIZE][MAP_SIZE]; // Stores the red channel.
 int map_g[MAP_SIZE][MAP_SIZE]; // Stores the green channel.
