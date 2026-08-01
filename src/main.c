@@ -1,9 +1,9 @@
 /*
-///////////////////////////////////////////////////
- By: AfonsoES 31/07/2026
- With Raylib
-///////////////////////////////////////////////////
-*/
+ * Bilinear Gradient Generator
+ * Author: AfonsoES
+ * Language: C
+ * Graphics: Raylib
+ */
 
 #include <stdlib.h>
 #include <time.h>
@@ -36,9 +36,9 @@ const int CELL_SIZE = COLOR_TO_BLACK_GR ? (1000 / MAP_SIZE) : (1000 / (MAP_SIZE 
 // pixel land exactly on t = 1.0, so the edge reaches true black as intended.
 const int RANDOM_DISTANCE = MAP_SIZE - 1;
 
-int MapR[MAP_SIZE][MAP_SIZE]; // Stores the red channel.
-int MapG[MAP_SIZE][MAP_SIZE]; // Stores the green channel.
-int MapB[MAP_SIZE][MAP_SIZE]; // Stores the blue channel.
+int map_r[MAP_SIZE][MAP_SIZE]; // Stores the red channel.
+int map_g[MAP_SIZE][MAP_SIZE]; // Stores the green channel.
+int map_b[MAP_SIZE][MAP_SIZE]; // Stores the blue channel.
 
 // LERP function that interpolates between a and b.
 // Example: a = 10, b = 0, t = 0.5 -> result = 5
@@ -55,9 +55,9 @@ void Gradient()
     {
         for (int y = 0; y < MAP_SIZE; y += RANDOM_DISTANCE)
         {
-            MapR[x][y] = rand() % 256;
-            MapG[x][y] = rand() % 256;
-            MapB[x][y] = rand() % 256;
+            map_r[x][y] = rand() % 256;
+            map_g[x][y] = rand() % 256;
+            map_b[x][y] = rand() % 256;
         }
     }
 
@@ -79,21 +79,21 @@ void Gradient()
 
             // Interpolate each color channel independently.
             float R = lerp(
-                lerp(MapR[x0][y0], MapR[x1][y0], tx),
-                lerp(MapR[x0][y1], MapR[x1][y1], tx), ty);
+                lerp(map_r[x0][y0], map_r[x1][y0], tx),
+                lerp(map_r[x0][y1], map_r[x1][y1], tx), ty);
 
             float G = lerp(
-                lerp(MapG[x0][y0], MapG[x1][y0], tx),
-                lerp(MapG[x0][y1], MapG[x1][y1], tx), ty);
+                lerp(map_g[x0][y0], map_g[x1][y0], tx),
+                lerp(map_g[x0][y1], map_g[x1][y1], tx), ty);
 
             float B = lerp(
-                lerp(MapB[x0][y0], MapB[x1][y0], tx),
-                lerp(MapB[x0][y1], MapB[x1][y1], tx), ty);
+                lerp(map_b[x0][y0], map_b[x1][y0], tx),
+                lerp(map_b[x0][y1], map_b[x1][y1], tx), ty);
 
             // Store the interpolated values.
-            MapR[x][y] = (int)(R + 0.5f);
-            MapG[x][y] = (int)(G + 0.5f);
-            MapB[x][y] = (int)(B + 0.5f);
+            map_r[x][y] = (int)(R + 0.5f);
+            map_g[x][y] = (int)(G + 0.5f);
+            map_b[x][y] = (int)(B + 0.5f);
         }
     }
 }
@@ -107,7 +107,7 @@ int main()
     SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_HIGHDPI);
 
     // Create the window and OpenGL context
-    InitWindow(1000, 1000, "Test");
+    InitWindow(1000, 1000, "C Gradient Generator");
 
     // Utility function from resource_dir.h to find the resources folder
     // and set it as the current working directory so we can load from it
@@ -123,15 +123,15 @@ int main()
         BeginDrawing();
         ClearBackground(BLACK);
 
-        // Draw every pixel.
+        // Render the generated gradient.
         for (int x = 0; x < MAP_SIZE; x++)
         {
             for (int y = 0; y < MAP_SIZE; y++)
             {
                 Color myColor = {
-                    (unsigned char)MapR[x][y],
-                    (unsigned char)MapG[x][y],
-                    (unsigned char)MapB[x][y],
+                    (unsigned char)map_r[x][y],
+                    (unsigned char)map_g[x][y],
+                    (unsigned char)map_b[x][y],
                     255
                 };
                 DrawRectangle(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, myColor);
